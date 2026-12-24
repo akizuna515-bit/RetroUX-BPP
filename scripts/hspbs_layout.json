@@ -1,0 +1,380 @@
+{
+  "_note": "HSP-BS のバッテリーバックアップ WRAM（32KB）の構造定義（WI-0005）。ROM の版ごとに分ける。値の根拠と確度は output/phase1/sram-map.md。この定義で確かめた版以外の ROM・セーブは、decoder が読まずに止める。",
+  "PRG0": {
+    "rom_prg_crc32": "B8747ABF",
+    "rom_prg_sha256": "3bbe80c3d0f5f586991f3587bc56cbde6036b30f7ff8ded8845189f2628b11ff",
+    "wram": {
+      "size": 32768,
+      "bank_size": 8192,
+      "bank_select": "MMC1 CHR0 レジスタの bit2-3（.sav・ステートの WRAM チャンクはバンク 0〜3 の順に連結）",
+      "signature": {
+        "bank": 0,
+        "cpu": "0x62E0",
+        "length": 4,
+        "rom_compare": "00:$8085",
+        "confidence": "CONFIRMED"
+      }
+    },
+    "initial_data": {
+      "rom_bank": 6,
+      "rom_cpu": "0xC000",
+      "length": 6400,
+      "wram_bank": 0,
+      "wram_cpu": "0x6200",
+      "confidence": "CONFIRMED"
+    },
+    "teams": {
+      "count": 12,
+      "bank": 0,
+      "base_cpu": "0x6300",
+      "stride": 512,
+      "order": [
+        {
+          "code": "C",
+          "league": "central"
+        },
+        {
+          "code": "D",
+          "league": "central"
+        },
+        {
+          "code": "S",
+          "league": "central"
+        },
+        {
+          "code": "G",
+          "league": "central"
+        },
+        {
+          "code": "W",
+          "league": "central"
+        },
+        {
+          "code": "T",
+          "league": "central"
+        },
+        {
+          "code": "L",
+          "league": "pacific"
+        },
+        {
+          "code": "Bu",
+          "league": "pacific"
+        },
+        {
+          "code": "B",
+          "league": "pacific"
+        },
+        {
+          "code": "F",
+          "league": "pacific"
+        },
+        {
+          "code": "H",
+          "league": "pacific"
+        },
+        {
+          "code": "M",
+          "league": "pacific"
+        }
+      ],
+      "order_confidence": "CONFIRMED（ROM 初期データの 28 人の名前の集合が DIX-004 と 12 球団すべて一致。リーグ区分は DH の有無と画面の CE/PA 表示）",
+      "header": {
+        "lineup_positions": {
+          "offset": 5,
+          "length": 9,
+          "encoding": "打順 1〜9 の守備位置。値＋1 が BP00 の守備位置番号（2=捕〜9=右）。0 はパ・リーグでは DH、セ・リーグでは 9 番の投手",
+          "confidence": "CONFIRMED（12 球団の初期値が DIX-004 と一致、C チームは画面とも一致）"
+        },
+        "manager_flags": {
+          "offset": 14,
+          "length": 9,
+          "items": [
+            "タ",
+            "投",
+            "選",
+            "打",
+            "バ",
+            "エ",
+            "盗",
+            "Ａ",
+            "抑"
+          ],
+          "polarity_one_means_plus": [
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "encoding": "1 バイト 1 項目、0/1 の 2 段階。BP00 の ±1 への対応は DIX-004（KEEF）の言い換えに合わせる",
+          "confidence": "タ・打・バ・エ・盗・Ａ は CONFIRMED（12/12 一致）。投 10/12・選 11/12・抑 11/12 一致で PROBABLE（不一致は DIX-004 側の転記違いの可能性あり、未確認）"
+        },
+        "unknown": [
+          {
+            "offset": 0,
+            "length": 5,
+            "note": "+03 は試合を進めると 12 球団すべてで変わる（先発ローテーションの位置の候補、HYPOTHESIS）"
+          },
+          {
+            "offset": 23,
+            "length": 5,
+            "note": "初期値はすべて 0"
+          }
+        ]
+      },
+      "names": {
+        "offset": 28,
+        "slots": 28,
+        "slot_length": 5,
+        "pad": "0x28",
+        "slot_roles": "0〜15 野手（0 から打順の順、残りは控え）、16〜26 投手 11 人（上がエース、下が抑えの切り札）、27 監督",
+        "confidence": "CONFIRMED（名前の集合が 12 球団で一致、C チームは画面の並びとも一致）"
+      },
+      "fielders": {
+        "offset": 168,
+        "count": 16,
+        "record_length": 16,
+        "fields": {
+          "bats_type": {
+            "byte": 0,
+            "encoding": "席×2＋タ。席 0=B 1=R 2=L、タ 0=S 1=P",
+            "confidence": "CONFIRMED"
+          },
+          "def_C": {
+            "byte": 1,
+            "encoding": "pos_grade"
+          },
+          "def_1": {
+            "byte": 2,
+            "encoding": "pos_grade"
+          },
+          "def_2": {
+            "byte": 3,
+            "encoding": "pos_grade"
+          },
+          "def_3": {
+            "byte": 4,
+            "encoding": "pos_grade"
+          },
+          "def_S": {
+            "byte": 5,
+            "encoding": "pos_grade"
+          },
+          "def_O": {
+            "byte": 6,
+            "encoding": "pos_grade"
+          },
+          "arm": {
+            "byte": 7,
+            "encoding": "grade（値そのもの）"
+          },
+          "run": {
+            "byte": 8,
+            "encoding": "hi5（値÷8）"
+          },
+          "eye": {
+            "byte": 8,
+            "encoding": "lo3（値÷8 の余り）"
+          },
+          "record": {
+            "byte": 9,
+            "encoding": "hi5"
+          },
+          "stamina": {
+            "byte": 9,
+            "encoding": "lo3"
+          },
+          "contact": {
+            "byte": 10,
+            "encoding": "hi5"
+          },
+          "power": {
+            "byte": 10,
+            "encoding": "lo3"
+          },
+          "clutch": {
+            "byte": 11,
+            "encoding": "hi5 − 2"
+          },
+          "vs_left": {
+            "byte": 11,
+            "encoding": "lo3 − 2"
+          },
+          "index_current": {
+            "byte": 12,
+            "encoding": "値×10 ＋ byte13÷10（切り捨て）＝ 画面の打撃指数（試合で変わる）",
+            "confidence": "PROBABLE（save0 の C チーム 3 人で画面の 308・313・293 と一致。初期値は byte13=0 で DIX-004 の指数と一致）"
+          },
+          "index_base": {
+            "byte": 14,
+            "encoding": "基準の打撃指数の十の位（試合で変わらない。年度更新で byte 12 に写る。WI-0118）",
+            "confidence": "CONFIRMED（年度更新で byte 12←byte 14：192 枠×4 本、2026-12-22）。基準としての働き（回復の上限など）は inferred"
+          },
+          "unknown_15": {
+            "byte": 15,
+            "encoding": "基準の打撃指数の 1 の位×10＋端数（0〜99。byte 13 と同じ形。年度更新で byte 13 に写る。キーの名前は互換のため残す。WI-0118）",
+            "confidence": "PROBABLE（年度更新で byte 13←byte 15：0 は confirmed、0 でない値は high-confidence。実機のセーブではすべて 0）"
+          },
+          "index_fraction": {
+            "byte": 13,
+            "encoding": "打撃指数の小数部（0〜99 を 10 で割った値が 1 の位）",
+            "confidence": "PROBABLE"
+          }
+        },
+        "confidence": "byte 0〜11 は CONFIRMED（ROM 初期データ 192 人で DIX-004 の全項目と一致）",
+        "edit_experiments": "実験A：のむら 長打 C→B で $63B2 の 1 バイトだけ（下位 3 ビット 2→3）、実験A2：しょうだ 実績 A→S で $63C1 の 1 バイトだけ（上位 5 ビット 4→5）が変わった。チェックサムの更新は無い（work/research/save0-analysis/diffs/）"
+      },
+      "pitchers": {
+        "offset": 424,
+        "count": 11,
+        "record_length": 8,
+        "fields": {
+          "throw": {
+            "byte": 0,
+            "encoding": "0=R 1=Ru 2=L 3=Lu"
+          },
+          "type": {
+            "byte": 1,
+            "encoding": "0=A 1=A+ 2=B 3=B+ 4=C 5=D"
+          },
+          "speed": {
+            "byte": 2,
+            "encoding": "120＋値×2（km/h）"
+          },
+          "kire": {
+            "byte": 3,
+            "encoding": "hi5"
+          },
+          "control": {
+            "byte": 3,
+            "encoding": "lo3"
+          },
+          "stability": {
+            "byte": 4,
+            "encoding": "hi5"
+          },
+          "quality": {
+            "byte": 4,
+            "encoding": "lo3"
+          },
+          "technique": {
+            "byte": 5,
+            "encoding": "hi5"
+          },
+          "stamina": {
+            "byte": 5,
+            "encoding": "lo3"
+          },
+          "recovery": {
+            "byte": 6,
+            "encoding": "値そのもの"
+          },
+          "stamina_index": {
+            "byte": 7,
+            "encoding": "値そのもの（試合で変わる）"
+          }
+        },
+        "confidence": "CONFIRMED（ROM 初期データ 132 人で DIX-004 の全項目と一致）"
+      }
+    },
+    "grades": {
+      "grade": [
+        "E",
+        "D",
+        "C",
+        "B",
+        "A",
+        "S"
+      ],
+      "pos_grade": [
+        "-",
+        "E",
+        "D",
+        "C",
+        "B",
+        "A",
+        "S"
+      ]
+    },
+    "standings": {
+      "bank": 0,
+      "base_cpu": "0x6200",
+      "stride": 16,
+      "count": 12,
+      "fields": {
+        "games": 0,
+        "at_bats_u16": 1,
+        "hits_u16": 3,
+        "outs_pitched_u16": 5,
+        "wins": 7,
+        "losses": 8,
+        "draws": 9,
+        "home_runs": 10,
+        "stolen_bases": 12,
+        "earned_runs_u16": 14
+      },
+      "confidence": "試合・勝・敗・分・本塁打・盗塁は CONFIRMED（成績表の画面と一致）。打数・安打・投球アウト数・自責点は、画面の打率 .269 と防御率 2.30 が計算で再現できたことによる PROBABLE。自責点は u16（2026-11-21 WI-0063：25 セーブ・282 行で投手の自責点の合計と一致。1 バイトでは 256 以上の 141 行が合わない）。本塁打・盗塁の byte 11・13 は 0 しか観測していないので 1 バイトのまま",
+      "japan_series_note": "日本シリーズ中（$62E7 の bit7）は、優勝 2 球団（$62F6・$62F7）の行がシリーズの成績で上書きされる（2026-11-21 WI-0063、130 試合のセーブ 9 個で観測。inferred）。個人の記録と得点・失点はシーズンの値のまま"
+    },
+    "season_state": {
+      "bank": 0,
+      "fields": {
+        "series_flags": {"cpu": "0x62E7", "encoding": "bit7 = 日本シリーズ中", "confidence": "inferred（ROM の静的解析と、130 試合のセーブ 9 個で優勝 2 球団の行の上書きと一致）"},
+        "scheduled_games": {"cpu": "0x62E8", "encoding": "日程の試合数（公式戦中は 130、シリーズ中は 7）", "confidence": "high-confidence（静的解析。公式戦中のセーブ 16 個ですべて 130）"},
+        "completed_games": {"cpu": "0x62E9", "encoding": "消化した試合数", "confidence": "high-confidence（公式戦中のセーブ 16 個で、球団の試合数の最小と一致）"},
+        "progress_counter": {"cpu": "0x62EA", "encoding": "試合ごとに増える値の候補（意味は未確定）", "confidence": "inferred（sram-map.md §7。シーズン開始のセーブ 5 個で 0。Import の安全チェック WI-0065 で、開始の判定の 1 条件として使う）"},
+        "pennant_winner_central": {"cpu": "0x62F6", "encoding": "球団の番号（teams.order の位置）", "confidence": "inferred（シリーズ中だけ意味を持つとみなす）"},
+        "pennant_winner_pacific": {"cpu": "0x62F7", "encoding": "同上", "confidence": "inferred"}
+      }
+    },
+    "season_stats": {
+      "bank": 1,
+      "base_cpu": "0x6200",
+      "stride": 640,
+      "count": 12,
+      "fields": {
+        "runs_scored_u16": 0,
+        "runs_allowed_u16": 2
+      },
+      "confidence": "ブロックの区切りは CONFIRMED（選手ごとの記録の合計が 12 球団で一致、WI-0037）。得点・失点は C チームで画面と一致（CONFIRMED は C チームのみ）",
+      "player_records": {
+        "offset": 4,
+        "record_length": 16,
+        "count": 39,
+        "slots": "0 は球団全体（UNKNOWN）。1〜16 野手の打撃（名前の欄 0〜15 の順）。17〜27 投手の打撃（HYPOTHESIS）。28〜38 投手の投球（名前の欄 16〜26 の順）",
+        "batting_fields": {
+          "games": 0,
+          "at_bats_u16": 1,
+          "hits_u16": 3,
+          "doubles": 5,
+          "triples": 6,
+          "home_runs": 7,
+          "rbi_u16": 8,
+          "sacrifices": 10,
+          "walks_and_hbp_u16": 11,
+          "strikeouts_u16": 13,
+          "stolen_bases": 15
+        },
+        "pitching_fields": {
+          "games": 0,
+          "complete_games": 1,
+          "wins": 2,
+          "losses": 3,
+          "saves": 4,
+          "outs_u16": 5,
+          "hits_u16": 7,
+          "home_runs": 9,
+          "walks_and_hbp_u16": 10,
+          "strikeouts_u16": 12,
+          "earned_runs_u16": 14
+        },
+        "confidence": "CONFIRMED（save0 の C チームの野手 3 人・投手 8 人で画面の全項目と一致。球団の合計・リーグ全体の打撃側と投手側の一致を 46 セーブで確認。WI-0037、2026-10-30）。記録 17〜27 は未照合"
+      }
+    }
+  }
+}

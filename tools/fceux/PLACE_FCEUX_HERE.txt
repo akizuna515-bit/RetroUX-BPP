@@ -1,0 +1,7 @@
+﻿このフォルダ（tools\fceux）には、初回設定で FCEUX 2.6.6 win64 が写されます。
+
+ふつうは手で置く必要はありません。RetroUX-BPP.cmd をダブルクリックすると開く「初回設定」の窓で、
+fceux-2.6.6-win64.zip（ZIP のまま）か、展開した fceux64.exe を選んでください。
+入手先：https://github.com/TASEmulators/fceux/releases/tag/v2.6.6 （QtSDL 版ではありません）
+
+ゲームのセーブは、このフォルダの sav\bpbs_prg0.sav に書かれます。新しい版へ更新するときも、このフォルダは残してください。
